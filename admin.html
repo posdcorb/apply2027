@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<!-- 이 페이지는 같은 사이트의 파일만 읽습니다. 올린 엑셀을 밖으로 보낼 수 없게 브라우저가 막습니다. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'none'">
+<title>지원현황 집계 반영</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--fg:#071748;--muted:#464d55;--line:#d5d9df;--accent:#0577b3;--on:#fff;--soft:#e2eff7;--warn-bg:#fff7e6;--warn:#8a5a00;--bad:#b42318;--ok:#1b6e3c}
+@media (prefers-color-scheme:dark){:root{--bg:#060b1c;--panel:#0e1530;--fg:#eef1f7;--muted:#a9b0bb;--line:#2c3757;--accent:#5bb8f0;--on:#060b1c;--soft:#12284a;--warn-bg:#2d2412;--warn:#f0c674;--bad:#ff9b8a;--ok:#7fd49d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 56px;display:grid;gap:16px}
+h1{font-size:1.4rem;margin:0}h2{font-size:1.05rem;margin:0 0 10px}p{margin:0}
+.muted{color:var(--muted);font-size:.88rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.drop{display:block;border:2px dashed var(--accent);border-radius:12px;padding:30px 16px;text-align:center;cursor:pointer;background:var(--soft)}
+.drop.over{border-style:solid}.drop:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label.l{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
+input[type=date],input[type=time],input[type=text],select{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-height:44px}
+button,a.btn{font:inherit;font-weight:700;border:1px solid var(--accent);border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer;background:transparent;color:var(--accent);text-decoration:none;display:inline-flex;align-items:center}
+button.main{background:var(--accent);color:var(--on)}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{border-radius:8px;padding:10px 12px;font-size:.92rem;margin-bottom:8px}
+.msg.warn{background:var(--warn-bg);color:var(--warn)}.msg.bad{border:1px solid var(--bad);color:var(--bad)}.msg.ok{border:1px solid var(--ok);color:var(--ok)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500}tfoot td{font-weight:700}td.x{color:var(--bad);font-weight:700}
+ol{margin:0 0 12px;padding-left:22px}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header><h1>지원현황 집계 반영</h1><p class="muted" id="state">저장된 집계를 확인하는 중…</p></header>
+  <div id="top"></div>
+
+  <section class="card">
+    <h2>1. 엑셀 통계표 올리기</h2>
+    <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xls,.csv"><b>파일을 끌어다 놓거나 눌러서 고르기</b><br><span class="muted">xlsx · xls · csv. 이 컴퓨터 안에서만 읽고 어디로도 보내지 않습니다.</span></label>
+    <p class="row" style="margin-top:12px"><button type="button" id="tpl">빈 양식 받기</button><span class="muted">학과명과 지원인원 열이 있으면 다른 양식도 읽습니다.</span></p>
+  </section>
+
+  <section class="card" id="s2" hidden>
+    <h2>2. 읽은 내용 확인</h2>
+    <div class="f">
+      <label class="l">시트<select id="sheet"></select></label>
+      <label class="l">지원인원 열<select id="col"></select></label>
+      <label class="l">그 열의 숫자는<select id="kind"><option value="cum">접수 시작부터의 누적</option><option value="day">그날 새로 지원한 인원</option></select></label>
+      <label class="l">집계일<input type="date" id="date"></label>
+      <label class="l">기준 시각<input type="time" id="time" value="17:00"></label>
+      <label class="l">화면 공지(선택)<input type="text" id="notice" maxlength="120"></label>
+    </div>
+    <div id="msgs" style="margin-top:14px" aria-live="polite"></div>
+    <div class="scroll"><table><thead><tr><th>학과</th><th>모집</th><th>직전 누적</th><th>이번 누적</th><th>증감</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
+  </section>
+
+  <section class="card" id="s3" hidden>
+    <h2>3. 저장하고 공개하기</h2>
+    <label class="row" id="ackbox" style="margin-bottom:12px"><input type="checkbox" id="ack"> 위 주의 사항을 확인했습니다</label>
+    <ol><li>미리보기로 화면을 확인합니다.</li><li>data.json을 저장합니다.</li><li>GitHub 업로드 화면에 그 파일을 끌어다 놓고 <b>Commit changes</b>를 누릅니다.</li></ol>
+    <div class="row"><button type="button" id="pv">미리보기</button><button type="button" class="main" id="save">data.json 저장</button><a class="btn" id="gh" href="https://github.com/posdcorb/apply2027/upload/main" target="_blank" rel="noopener">GitHub 업로드 화면</a></div>
+    <p class="muted" style="margin-top:10px">파일 이름이 data (1).json처럼 바뀌었으면 data.json으로 고친 뒤 올리세요.</p>
+  </section>
+
+  <section class="card" id="s4" hidden>
+    <h2>저장된 집계일</h2>
+    <div class="scroll"><table><thead><tr><th>집계일</th><th>누적 지원</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="xlsx.full.min.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (t, txt, c) => { const e = document.createElement(t); if (txt != null) e.textContent = txt; if (c) e.className = c; return e; };
+const sum = (a) => a.reduce((x, y) => x + y, 0), fmt = (n) => n.toLocaleString("ko-KR");
+const norm = (s) => String(s ?? "").replace(/\([^)]*\)|（[^）]*）|[\s·ㆍ・･•.,*※]/g, "");
+const names = new Map(DATA.depts.map((r) => [norm(r.n), r.n]));
+const findDept = (c) => names.get(norm(c)) || String(c ?? "").split(/[\s/]+/).map((t) => names.get(norm(t))).find(Boolean);
+const TOTAL = /^(총계|합계|총합계|전체|계|총지원인원)$/, SUB = /소계|합계|^계$|총계/;
+const toNum = (v) => { if (typeof v === "number") return Number.isInteger(v) && v >= 0 ? v : null; const t = String(v ?? "").replace(/[,\s명]/g, ""); return /^\d+$/.test(t) ? +t : null; };
+let base = null, book = null, tab = null, next = null, fname = "";
+
+const say = (box, cls, t) => box.append(el("p", t, "msg " + cls));
+const latest = (o) => Object.keys(o.days).sort().pop();
+const total = (day) => sum(Object.values(day));
+
+(async () => {
+  try {
+    const r = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw 0;
+    const j = await r.json(); if (!j.days) throw 0;
+    base = j; $("notice").value = j.notice || ""; showBase();
+  } catch { $("state").textContent = ""; say($("top"), "bad", "저장된 집계(data.json)를 읽지 못했습니다. 이대로 저장하면 이전 날짜가 사라질 수 있어 반영을 막았습니다. 새로고침해 주세요."); $("file").disabled = true; }
+})();
+
+function showBase() {
+  const d = latest(base);
+  $("state").textContent = d ? `마지막 집계 ${base.asof} · 누적 ${fmt(total(base.days[d]))}명` : "아직 저장된 집계가 없습니다.";
+  $("s4").hidden = !d; $("hist").textContent = "";
+  Object.keys(base.days).sort().reverse().forEach((k) => {
+    const tr = el("tr"), b = el("button", "지우기"), td = el("td"); b.type = "button"; td.append(b);
+    b.addEventListener("click", () => { const n = structuredClone(base); delete n.days[k]; fixAsof(n, null, null); base = n; showBase(); book ? render() : ready(n, false); });
+    tr.append(el("td", k), el("td", fmt(total(base.days[k])) + "명"), td); $("hist").append(tr);
+  });
+}
+function fixAsof(o, day, time) {   // 기준 시각은 가장 최근 집계일에만 붙인다
+  const l = latest(o);
+  if (!l) o.asof = null; else if (l === day) o.asof = `${l} ${time}`; else if (!o.asof || !o.asof.startsWith(l)) o.asof = `${l} 17:00`;
+}
+
+// ── 파일 읽기 ──
+$("file").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) open_(f); e.target.value = ""; });
+["dragover", "dragleave", "drop"].forEach((t) => $("drop").addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.toggle("over", t === "dragover"); if (t === "drop" && !$("file").disabled && e.dataTransfer.files[0]) open_(e.dataTransfer.files[0]); }));
+async function open_(f) {
+  $("top").textContent = ""; $("s2").hidden = $("s3").hidden = true; book = next = null; fname = f.name;
+  try {
+    const buf = await f.arrayBuffer(); let text = null;
+    if (/\.csv$/i.test(f.name)) { try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch { text = new TextDecoder("euc-kr").decode(buf); } }
+    book = text != null ? XLSX.read(text, { type: "string", raw: true }) : XLSX.read(buf, { cellDates: false });
+  } catch (e) { say($("top"), "bad", /password|encrypt/i.test(e.message) ? "암호가 걸린 파일입니다. 암호를 풀고 다시 올려 주세요." : "파일을 읽지 못했습니다. 엑셀에서 연 뒤 xlsx로 다시 저장해 올려 주세요."); return; }
+  const cnt = book.SheetNames.map((n) => new Set(grid(n).flatMap((r) => r.map(findDept).filter(Boolean))).size);
+  if (!Math.max(...cnt)) { book = null; say($("top"), "bad", "학과명을 하나도 찾지 못했습니다. 모집단위별 통계표가 맞는지 확인해 주세요."); return; }
+  $("sheet").textContent = ""; book.SheetNames.forEach((n) => $("sheet").append(new Option(n, n)));
+  $("sheet").selectedIndex = cnt.indexOf(Math.max(...cnt)); $("s2").hidden = false;
+  readSheet();
+}
+function grid(name) {   // 병합 셀은 같은 값으로 채운다
+  const ws = book.Sheets[name]; if (!ws || !ws["!ref"]) return [];
+  const o = XLSX.utils.decode_range(ws["!ref"]).s;
+  const g = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true });
+  (ws["!merges"] || []).forEach(({ s, e }) => { const v = g[s.r - o.r]?.[s.c - o.c]; for (let r = s.r; r <= e.r; r++) for (let c = s.c; c <= e.c; c++) if (g[r - o.r]) g[r - o.r][c - o.c] = v; });
+  return g;
+}
+function readSheet() {
+  const g = grid($("sheet").value), rows = []; let first = -1;
+  g.forEach((r, i) => { const n = r.map(findDept).find(Boolean); if (n) { if (first < 0) first = i; rows.push({ i, n, sub: r.some((c) => typeof c === "string" && SUB.test(norm(c))) }); } });
+  const W = Math.max(0, ...g.map((r) => r.length));
+  // 머리글: 첫 학과 행 바로 위에서 숫자 없는 행만 (제목 행처럼 한 값뿐인 행은 제외)
+  const heads = g.slice(Math.max(0, first - 4), Math.max(0, first)).filter((r) => new Set(r.filter((c) => c != null && c !== "")).size > 1);
+  const cols = [];
+  for (let c = 0; c < W; c++) {
+    if (!rows.some((x) => toNum(g[x.i][c]) != null)) continue;
+    const h = [...new Set(heads.map((r) => String(r[c] ?? "").trim()).filter(Boolean))].join(" ");
+    const k = norm(h); let s = 0;
+    if (/지원|접수/.test(k)) s += 5; if (/누적|누계|합계|총|계$/.test(k)) s += 3; if (/당일|금일|신규|일일|전일|증감/.test(k)) s -= 2;
+    if (/경쟁률|비율|율$|모집|정원|순번|번호|연번|년제|년한/.test(k)) s -= 10; if (/전년|작년|20(1\d|2[0-6])학년도/.test(k)) s -= 8;
+    cols.push({ c, h: h || `${XLSX.utils.encode_col(c)}열`, s, quota: /모집|정원/.test(k) && !/지원|경쟁/.test(k) });
+  }
+  // 개인 명단으로 보이면 멈춘다
+  const pii = heads.flat().map(norm).find((h) => /^(성명|이름|지원자명|지원자성명|생년월일|주민등록번호|수험번호|휴대폰|휴대전화|연락처)$/.test(h));
+  $("top").textContent = "";
+  if (pii) { book = null; $("s2").hidden = $("s3").hidden = true; say($("top"), "bad", `'${pii}' 열이 있습니다. 지원자 명단이 아니라 학과별 인원만 있는 통계표를 올려 주세요. 읽은 내용은 버렸습니다.`); return; }
+  tab = { g, rows, cols, first };
+  const best = Math.max(-99, ...cols.map((x) => x.s));
+  $("col").textContent = ""; if (best < 5) $("col").append(new Option("직접 골라 주세요", ""));
+  cols.forEach((x) => $("col").append(new Option(x.h, x.c)));
+  $("col").value = best >= 5 ? cols.find((x) => x.s === best).c : "";
+  guessKind();
+  // 집계일: 파일 이름 → 표 윗부분 → 오늘
+  const p = DATA.period, pool = [fname, ...g.slice(0, Math.max(first, 0)).flat().filter((c) => typeof c === "string")];
+  let hit = null;
+  const D = String.raw`20\d\d\s*[-.년]\s*\d{1,2}\s*[-.월]\s*\d{1,2}[^~∼～]{0,8}`;
+  const range = new RegExp(`${D}[~∼～][^\\d]*[\\d.\\s년월일-]+`, "g");   // "접수기간 A ~ B"는 집계일이 아니다
+  for (const t of pool.map((t) => t.replace(range, " "))) for (const m of t.matchAll(/(20\d\d)\s*[-.년_\/]?\s*(\d{1,2})\s*[-.월_\/]?\s*(\d{1,2})(?!\d)/g)) { const d = `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`; if (d > p.start && d <= p.end && (!hit || d > hit)) hit = d; else if (d === p.start && !hit) hit = d; }
+  tab.dated = !!hit;
+  $("date").min = p.start; $("date").max = p.end;
+  $("date").value = hit || new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
+  render();
+}
+function guessKind() { const x = tab.cols.find((x) => String(x.c) === $("col").value); $("kind").value = x && /당일|금일|신규|일일/.test(norm(x.h)) ? "day" : "cum"; }
+$("sheet").addEventListener("change", readSheet);
+$("col").addEventListener("change", () => { guessKind(); render(); });
+["kind", "date", "time", "notice"].forEach((i) => $(i).addEventListener("input", render));
+
+// ── 확인표 · 점검 ──
+function render() {
+  const M = $("msgs"); M.textContent = $("tb").textContent = $("tf").textContent = ""; next = null; $("s3").hidden = true;
+  if ($("col").value === "") { say(M, "bad", "지원인원이 들어 있는 열을 골라 주세요."); return; }
+  const c = +$("col").value, date = $("date").value, p = DATA.period, warn = [];
+  if (!(date >= p.start && date <= p.end)) { say(M, "bad", `집계일을 접수기간(${p.start} ~ ${p.end}) 안에서 골라 주세요.`); return; }
+  if (!tab.dated) warn.push(`파일에서 날짜를 찾지 못했습니다. 집계일이 ${date}이 맞는지 확인해 주세요.`);
+  if (base.days[date]) warn.push(`${date} 집계가 이미 있습니다. 저장하면 새 숫자로 바뀝니다.`);
+  const pk = Object.keys(base.days).filter((k) => k < date).sort().pop(), prev = pk ? base.days[pk] : {};
+  const qc = tab.cols.find((x) => x.quota), day = {}, miss = [], down = [], qd = [], multi = []; let fileSum = 0;
+  DATA.depts.forEach((r) => {
+    let rs = tab.rows.filter((x) => x.n === r.n && toNum(tab.g[x.i][c]) != null); const subs = rs.filter((x) => x.sub);
+    if (subs.length) rs = subs.slice(-1); else if (rs.length > 1) multi.push(`${r.n}(${rs.length}행)`);
+    const v = rs.length ? sum(rs.map((x) => toNum(tab.g[x.i][c]))) : null, before = prev[r.n] ?? 0;
+    if (v == null) miss.push(r.n); else fileSum += v;
+    const now = v == null ? before : $("kind").value === "day" ? before + v : v; day[r.n] = now;
+    if (now < before) down.push(`${r.n} ${before}→${now}`);
+    if (qc && rs.length) { const q = sum(rs.map((x) => toNum(tab.g[x.i][qc.c]) ?? 0)); if (q && q !== r.q) qd.push(`${r.n} 파일 ${q} / 화면 ${r.q}`); }
+    const tr = el("tr"), df = now - before; [r.n, r.q, before, now].forEach((t) => tr.append(el("td", typeof t === "number" ? fmt(t) : t)));
+    tr.append(el("td", (df > 0 ? "+" : "") + df, df < 0 ? "x" : "")); $("tb").append(tr);
+  });
+  const a = total(day), b0 = total(prev), tf = el("tr"); ["합계", fmt(sum(DATA.depts.map((r) => r.q))), fmt(b0), fmt(a), (a - b0 > 0 ? "+" : "") + (a - b0)].forEach((t) => tf.append(el("td", t))); $("tf").append(tf);
+  const isTot = (r) => r.some((x) => typeof x === "string" && TOTAL.test(norm(x)));
+  // 학부별 '계' 행이 섞여 있어도 가장 큰 값이 전체 합계다
+  const tots = tab.g.slice(tab.first).filter((r) => isTot(r) && !r.some(findDept)).map((r) => toNum(r[c])).filter((v) => v != null);
+  const unknown = tab.g.slice(tab.first).filter((r) => !r.some(findDept) && toNum(r[c]) != null && !r.some((x) => typeof x === "string" && SUB.test(norm(x)))  && !isTot(r)).map((r) => r.find((x) => typeof x === "string" && /학과|전공/.test(x)) || r.filter((x) => typeof x === "string").pop()).filter(Boolean);
+  if (miss.length) warn.push(`파일에 숫자가 없는 학과 ${miss.length}개는 직전 값을 그대로 씁니다: ${miss.join(", ")}`);
+  if (unknown.length) warn.push(`화면에 없는 이름이라 반영하지 않은 행: ${[...new Set(unknown)].join(", ")}`);
+  if (multi.length) warn.push(`같은 학과가 여러 행이라 더했습니다: ${multi.join(", ")}`);
+  if (down.length) warn.push(`직전 누적보다 줄었습니다: ${down.join(", ")}`);
+  if (qd.length) warn.push(`모집인원이 다릅니다. 화면은 config.js의 값을 씁니다: ${qd.join(", ")}`);
+  if (tots.length) { const t = Math.max(...tots); t === fileSum ? say(M, "ok", `파일의 합계 ${fmt(t)}명과 학과별 합이 일치합니다.`) : warn.push(`파일의 합계는 ${fmt(t)}명인데 학과별 합은 ${fmt(fileSum)}명입니다.`); }
+  warn.forEach((w) => say(M, "warn", w));
+  const n = structuredClone(base); n.days[date] = day; n.notice = $("notice").value.trim() || null; fixAsof(n, date, $("time").value || "17:00");
+  ready(n, warn.length > 0);
+}
+function ready(n, need) { next = n; $("s3").hidden = false; $("ackbox").hidden = !need; $("ack").checked = false; $("save").disabled = need; }
+$("ack").addEventListener("change", () => { $("save").disabled = !$("ack").checked; });
+
+// ── 저장 ──
+const dl = (blob, name) => { const a = el("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+$("save").addEventListener("click", () => { next.days = Object.fromEntries(Object.entries(next.days).sort()); dl(new Blob([JSON.stringify(next, null, 1) + "\n"], { type: "application/json" }), "data.json"); });
+$("pv").addEventListener("click", () => { try { localStorage.setItem("apply2027-preview", JSON.stringify(next)); window.open("index.html?preview=1", "_blank"); } catch { alert("이 브라우저에서는 미리보기를 쓸 수 없습니다."); } });
+$("tpl").addEventListener("click", () => {
+  const ws = XLSX.utils.aoa_to_sheet([["학부", "학과", "모집인원", "누적 지원인원"], ...DATA.depts.map((r) => [r.g, r.n, r.q, null]), ["합계", null, { t: "n", f: `SUM(C2:C${DATA.depts.length + 1})` }, { t: "n", f: `SUM(D2:D${DATA.depts.length + 1})` }]]);
+  ws["!cols"] = [{ wch: 24 }, { wch: 26 }, { wch: 10 }, { wch: 14 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "지원현황");
+  dl(new Blob([XLSX.write(wb, { type: "array", bookType: "xlsx" })]), "지원현황_양식.xlsx");
+});
+</script>
+</body>
+</html>
