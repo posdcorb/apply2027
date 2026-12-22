@@ -57,6 +57,12 @@ h1{font-size:1.3rem;line-height:1.35;margin:0;font-weight:700;letter-spacing:-.0
 .k-val{font-size:1.75rem;font-weight:700;margin:4px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .k-val small{font-size:.85rem;font-weight:500;color:var(--muted);margin-left:2px}
 .k-sub{font-size:.76rem;color:var(--muted);margin:0;font-variant-numeric:tabular-nums}
+.card.wide{grid-column:1/-1}
+.k-val.big{font-size:2.5rem;line-height:1.15}
+.k-val.big small{font-size:1.25rem}
+.k-sub b{color:var(--fg);margin-right:8px}.card.pred .k-sub b{color:var(--accent)}
+.meter{height:10px;background:var(--track);border-radius:5px;overflow:hidden;margin:6px 0 8px}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:5px}
 h2{font-size:1rem;margin:0 0 2px;font-weight:700}
 .note{font-size:.76rem;color:var(--muted);margin:0 0 10px;line-height:1.5}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.74rem;color:var(--muted);margin-bottom:6px}
@@ -97,11 +103,10 @@ h2{font-size:1rem;margin:0 0 2px;font-weight:700}
 .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:7px 13px;font:inherit;font-size:.82rem;cursor:pointer}
 .chip.on{background:var(--chip-on);color:var(--on-accent);border-color:var(--chip-on)}
 .card[data-g]{border-top:3px solid var(--accent)}
-.grp-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.grp-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
 .grp-name{font-weight:700;font-size:1rem}
 .grp-sum{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;line-height:1.5}
-.grp-sum b{color:var(--fg);font-size:.92rem}
-.grp-sum .p{color:var(--accent);font-weight:700}
+.grp-sum b{color:var(--fg);font-size:1.15rem}
 .dept{border-top:1px solid var(--line)}
 .dept summary{list-style:none;display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;cursor:pointer}
 .dept summary::-webkit-details-marker{display:none}
@@ -109,13 +114,10 @@ h2{font-size:1rem;margin:0 0 2px;font-weight:700}
 .tag{font-size:.66rem;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:1px 5px;margin-left:5px;vertical-align:1px}
 .d-meta{font-size:.74rem;color:var(--muted);grid-column:1}
 .d-rate{grid-row:1/3;grid-column:2;text-align:right;align-self:center;font-variant-numeric:tabular-nums;line-height:1.3}
-.d-rate b{font-size:1.05rem}
-.d-rate span{display:block;font-size:.74rem;color:var(--accent);font-weight:700}
-.d-rate span.over{text-decoration:underline;text-underline-offset:2px}
-.bar{grid-column:1/3;height:6px;background:var(--track);border-radius:3px;position:relative}
-.bar em{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.3;border-radius:3px}
-.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:3px}
-.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--muted);opacity:.6}
+.d-rate{font-size:.92rem;color:var(--muted)}.d-rate b{font-size:1.4rem;color:var(--fg);letter-spacing:-.02em}
+.d-rate span{display:block;font-size:.76rem}
+.bar{grid-column:1/3;height:8px;background:var(--track);border-radius:4px;position:relative;margin-top:4px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:4px}
 .today{font-size:.72rem;color:var(--accent);font-weight:700;margin-left:6px}
 .det{padding:0 0 12px;display:flex;flex-direction:column;gap:6px}
 .det-t{font-size:.72rem;color:var(--muted)}
@@ -146,12 +148,10 @@ h2{font-size:1rem;margin:0 0 2px;font-weight:700}
   <p class="lead" id="lead"></p>
 
   <section class="kpis" id="summary">
-    <div class="card"><p class="k-label">현재 지원인원</p><p class="k-val"><span id="k-app"></span><small>명</small></p><p class="k-sub" id="k-app-sub"></p></div>
-    <div class="card"><p class="k-label">현재 경쟁률</p><p class="k-val"><span id="k-rate"></span><small>:1</small></p><p class="k-sub" id="k-rate-sub"></p></div>
-    <div class="card pred"><p class="k-label">예상 최종 경쟁률</p><p class="k-val"><span id="k-pr"></span><small>:1</small></p><p class="k-sub" id="k-pr-sub"></p></div>
-    <div class="card pred"><p class="k-label">예상 최종 지원인원</p><p class="k-val"><span id="k-pa"></span><small>명</small></p><p class="k-sub" id="k-pa-sub"></p></div>
-    <div class="card"><p class="k-label">1년제 과정</p><p class="k-val"><span id="k-y1"></span><small>:1</small></p><p class="k-sub" id="k-y1-sub"></p></div>
-    <div class="card"><p class="k-label">2년제 과정</p><p class="k-val"><span id="k-y2"></span><small>:1</small></p><p class="k-sub" id="k-y2-sub"></p></div>
+    <div class="card wide"><p class="k-label">현재 지원인원 / 모집인원</p><p class="k-val big"><span id="k-app"></span><small id="k-q"></small></p><div class="meter" id="k-bar"></div><p class="k-sub"><b>경쟁률 <span id="k-rate"></span>:1</b><span id="k-app-sub"></span></p></div>
+    <div class="card"><p class="k-label">1년제 과정</p><p class="k-val"><span id="k-y1"></span><small id="k-y1-q"></small></p><div class="meter" id="k-y1-bar"></div><p class="k-sub" id="k-y1-sub"></p></div>
+    <div class="card"><p class="k-label">2년제 과정</p><p class="k-val"><span id="k-y2"></span><small id="k-y2-q"></small></p><div class="meter" id="k-y2-bar"></div><p class="k-sub" id="k-y2-sub"></p></div>
+    <div class="card pred wide"><p class="k-label">예상 최종 지원인원 / 모집인원</p><p class="k-val"><span id="k-pa"></span><small id="k-pa-q"></small></p><p class="k-sub"><b>예상 경쟁률 <span id="k-pr"></span>:1</b><span id="k-pa-sub"></span></p></div>
   </section>
 
   <section class="card" id="history">
@@ -170,7 +170,7 @@ h2{font-size:1rem;margin:0 0 2px;font-weight:700}
 
   <section id="depts">
     <h2 style="margin-bottom:0">학부·학과별 지원현황</h2>
-    <p class="note" style="margin-top:2px">오른쪽 큰 숫자 = 현재 경쟁률, 초록 글씨 = 예상 최종 경쟁률 · 막대 진한 부분 = 현재, 연한 부분 = 예상 · 학과를 누르면 과년도 경쟁률과 일자별 지원</p>
+    <p class="note" style="margin-top:2px"><b>지원인원 / 모집인원</b> · 막대가 가득 차면 모집인원을 채운 것입니다 · 학과를 누르면 예상 인원과 과년도 실적이 나옵니다</p>
     <div class="chips" id="chips"></div>
     <div id="groups" style="display:flex;flex-direction:column;gap:12px"></div>
   </section>
@@ -286,18 +286,20 @@ if (DATA.notice) { $("banner").textContent = DATA.notice; $("banner").classList.
 })();
 
 // ── 카드 ──
-$("k-app").textContent = num(T.a);
-$("k-app-sub").textContent = started ? `${incLabel(nDays - 1, "오늘")} ${sgn(newDaily[nDays - 1])}명 · 예상 대비 ${Math.round(prog * 100)}%` : "12.30(수) 17시부터 집계";
+// 막대: 가득 차면 모집인원을 채운 것
+const meter = (box, a, q) => { const i = document.createElement("i"); i.style.width = Math.min(100, q ? a / q * 100 : 0) + "%"; box.append(i); };
+const ofQ = (q) => ` / ${num(q)}명`;
+$("k-app").textContent = num(T.a); $("k-q").textContent = ofQ(T.q); meter($("k-bar"), T.a, T.q);
 $("k-rate").textContent = r2(T.a, T.q);
 const pending = depts.filter((r) => !r.q).map((r) => r.n);
-$("k-rate-sub").textContent = `모집 ${num(T.q)}명` + (pending.length ? ` (${pending.join("·")} 제외)` : "");
-$("k-pr").textContent = r2(T.f, T.q);
-$("k-pr-sub").textContent = `학과별 ${yrFrom}~${yrTo}학년도 평균 지원인원 기준`;
-$("k-pa").textContent = num(T.f);
+$("k-app-sub").textContent = (started ? `${incLabel(nDays - 1, "오늘")} ${sgn(newDaily[nDays - 1])}명` : `${md(p.start)}(${wd(p.start)}) 17시부터 집계`) + (pending.length ? ` (${pending.join("·")} 제외)` : "");
+$("k-pa").textContent = num(T.f); $("k-pa-q").textContent = ofQ(T.q); $("k-pr").textContent = r2(T.f, T.q);
 const lastH = DATA.histTotals[DATA.histTotals.length - 1];
-$("k-pa-sub").textContent = `${DATA.histYears[DATA.histYears.length - 1]}학년도 최종 ${num(lastH[1])}명`;
-$("k-y1").textContent = r2(Y1.a, Y1.q); $("k-y1-sub").textContent = `지원 ${num(Y1.a)} / 모집 ${num(Y1.q)} · 예상 ${r2(Y1.f, Y1.q)}`;
-$("k-y2").textContent = r2(Y2.a, Y2.q); $("k-y2-sub").textContent = `지원 ${num(Y2.a)} / 모집 ${num(Y2.q)} · 예상 ${r2(Y2.f, Y2.q)}`;
+$("k-pa-sub").textContent = `${yrFrom}~${yrTo}학년도 평균 기준 · ${yrTo}학년도 최종 ${num(lastH[1])} / ${num(lastH[0])}명`;
+[["k-y1", Y1], ["k-y2", Y2]].forEach(([id, Y]) => {
+  $(id).textContent = num(Y.a); $(id + "-q").textContent = ofQ(Y.q); meter($(id + "-bar"), Y.a, Y.q);
+  $(id + "-sub").textContent = `경쟁률 ${r2(Y.a, Y.q)}:1 · 예상 ${num(Y.f)}명`;
+});
 
 // ── 과년도 표 ──
 (() => {
@@ -365,7 +367,6 @@ drawChart();
 let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawChart, 120); });
 
 // ── 학부·학과 ──
-const maxRate = Math.max(1.2, ...active.map((r) => r.fin / r.q)) * 1.03;
 const chips = $("chips"), groupsBox = $("groups");
 ["전체", ...DATA.groups].forEach((g, i) => {
   const c = document.createElement("button"); c.type = "button"; c.className = "chip" + (i === 0 ? " on" : ""); c.textContent = g;
@@ -382,9 +383,8 @@ DATA.groups.forEach((g) => {
   const head = document.createElement("div"); head.className = "grp-head";
   const nm = document.createElement("span"); nm.className = "grp-name"; nm.textContent = g;
   const sm = document.createElement("span"); sm.className = "grp-sum";
-  const sb = document.createElement("b"); sb.textContent = r2(s.a, s.q) + ":1";
-  const sp = document.createElement("span"); sp.className = "p"; sp.textContent = `예상 ${r2(s.f, s.q)}:1`;
-  sm.append(sb, " · ", sp, document.createElement("br"), `지원 ${num(s.a)} / 모집 ${num(s.q)}`);
+  const sb = document.createElement("b"); sb.textContent = num(s.a);
+  sm.append(sb, ofQ(s.q), document.createElement("br"), `경쟁률 ${r2(s.a, s.q)}:1 · 예상 ${num(s.f)}명`);
   head.append(nm, sm); card.append(head);
   rows.forEach((r) => {
     const det = document.createElement("details"); det.className = "dept"; det.id = "d-" + depts.indexOf(r);
@@ -395,16 +395,12 @@ DATA.groups.forEach((g) => {
     const rr = document.createElement("div"); rr.className = "d-rate";
     const bar = document.createElement("div"); bar.className = "bar";
     if (r.q) {
-      meta.textContent = `${r.y}년제 · ${r.s === "야" ? "야간" : "주간"} · 지원 ${num(r.cur)} / 모집 ${num(r.q)}`;
+      meta.textContent = `${r.y}년제 · ${r.s === "야" ? "야간" : "주간"}`;
       if (started && r.last > 0) { const t = document.createElement("span"); t.className = "today"; t.textContent = `${incLabel(nDays - 1, "오늘")} +${r.last}`; meta.append(t); }
-      const rb = document.createElement("b"); rb.textContent = r2(r.cur, r.q);
-      const rs = document.createElement("span"); rs.textContent = `예상 ${r2(r.fin, r.q)}`;
-      if (r.fin / r.q >= 1) rs.className = "over";
-      rr.append(rb, rs);
-      const pf = document.createElement("em"); pf.style.width = Math.min(100, r.fin / r.q / maxRate * 100) + "%";
-      const cf = document.createElement("i"); cf.style.width = Math.min(100, r.cur / r.q / maxRate * 100) + "%";
-      const u = document.createElement("u"); u.style.left = (1 / maxRate * 100) + "%";
-      bar.append(pf, cf, u);
+      const rb = document.createElement("b"); rb.textContent = num(r.cur);
+      const rs = document.createElement("span"); rs.textContent = `경쟁률 ${r2(r.cur, r.q)}:1`;
+      rr.append(rb, ofQ(r.q), rs);
+      const cf = document.createElement("i"); cf.style.width = Math.min(100, r.cur / r.q * 100) + "%"; bar.append(cf);
     } else {
       meta.textContent = "모집인원·지원현황 반영 예정";
       const rb = document.createElement("b"); rb.textContent = "—"; rr.append(rb);
@@ -451,14 +447,14 @@ function goTo(id) {
   const opt = (v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; return o; };
   sel.append(opt("", "학과·항목 바로가기 (선택)"));
   const og0 = document.createElement("optgroup"); og0.label = "전체";
-  og0.append(opt("summary", "요약 (현재·예상 경쟁률)"), opt("history", "과년도 지원현황"), opt("daily", "일자별 누적 지원"));
+  og0.append(opt("summary", "요약 (현재·예상 지원인원)"), opt("history", "과년도 지원현황"), opt("daily", "일자별 누적 지원"));
   sel.append(og0);
   DATA.groups.forEach((g, gi) => {
     const og = document.createElement("optgroup"); og.label = g;
     og.append(opt("g-" + gi, `${g} 전체`));
     depts.filter((r) => r.g === g).forEach((r) => {
       const i = depts.indexOf(r);
-      const label = !r.q ? r.n : started ? `${r.n}  ${r2(r.cur, r.q)} → 예상 ${r2(r.fin, r.q)}` : `${r.n}  (예상 ${r2(r.fin, r.q)})`;
+      const label = !r.q ? r.n : `${r.n}  ${num(r.cur)}${ofQ(r.q)}`;
       og.append(opt("d-" + i, label));
     });
     sel.append(og);
