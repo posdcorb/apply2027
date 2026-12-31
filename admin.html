@@ -255,6 +255,9 @@ function render() {
     if (clash) warn.push(`학과명과 학과코드가 서로 다른 접수가 ${clash}건 있습니다. 학과명을 따라 셌으니 원자료를 확인해 주세요.`);
     if (noTime) warn.push(`접수일을 읽을 수 없어 빠진 접수가 ${noTime}건 있습니다.`);
     if (early && !drill()) warn.push(`접수 시작일(${p.start}) 전 접수 ${early}건은 시험 자료로 보고 뺐습니다.`);
+    const seen = new Set(), dups = new Map();   // 학과와 접수 시각(초)이 모두 같으면 같은 접수가 두 번 들어온 것으로 본다
+    list.forEach((x) => { if (!x.n || !x.t || x.t.length < 19 || x.t.endsWith("00:00:00")) return; const k = x.n + x.t; if (seen.has(k)) dups.set(x.n, (dups.get(x.n) || 0) + 1); seen.add(k); });
+    if (dups.size) warn.push(`학과와 접수 시각이 똑같은 행이 있습니다. 같은 접수가 두 번 들어갔는지 확인해 주세요: ${[...dups].map(([k, v]) => `${k} ${v}건`).join(", ")}`);
     if (late) warn.push(`기준 시각 뒤에 접수된 ${late}건은 이번 집계에 넣지 않았습니다.`);
     if (filled.length) warn.push(`집계가 없던 날(${filled.join(", ")})은 접수일을 보고 09시 기준으로 함께 채웁니다.`);
   }
@@ -279,6 +282,7 @@ function render() {
   if (miss.length) warn.push(`파일에 숫자가 없는 학과 ${miss.length}개는 직전 값을 그대로 씁니다: ${miss.join(", ")}`);
   if (unknown.length) warn.push(`화면에 없는 이름이라 반영하지 않은 행: ${[...new Set(unknown)].join(", ")}`);
   if (multi.length) warn.push(`같은 학과가 여러 행이라 더했습니다: ${multi.join(", ")}`);
+  if (a < b0) { say(M, "bad", `전체 인원이 직전보다 ${fmt(b0 - a)}명 줄었습니다(${fmt(b0)}명 → ${fmt(a)}명). 새로 들어온 접수만 든 파일이 아닌지 확인해 주세요. 접수 시작일부터 지금까지의 전체 자료를 올려야 합니다.`); }
   if (down.length) warn.push(`직전 누적보다 줄었습니다: ${down.join(", ")}`);
   if (qd.length) warn.push(`모집인원이 다릅니다. 화면은 config.js의 값을 씁니다: ${qd.join(", ")}`);
   if (tots.length) { const t = Math.max(...tots); t === fileSum ? say(M, "ok", `파일의 합계 ${fmt(t)}명과 학과별 합이 일치합니다.`) : warn.push(`파일의 합계는 ${fmt(t)}명인데 학과별 합은 ${fmt(fileSum)}명입니다.`); }
